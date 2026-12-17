@@ -1,0 +1,6 @@
+{
+  "name": "Toyota Hilux SRV 2013 — Launcher Tesla 9,7\"",
+  "description": "Launcher automotivo vertical Tesla 9,7\" (768x1024) 100% tema Toyota para Hilux SRV 2013 3.0 Diesel com modo Hilux Monsters, CAN Bus, mapa offline Paraíba/Nordeste, comando de voz offline, Poweramp e controle de ar-condicionado.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

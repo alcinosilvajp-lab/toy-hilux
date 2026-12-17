@@ -1,0 +1,417 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", sans-serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --color-toyota-red: #EB0A1E;
+  --color-toyota-dark: #0A0A0B;
+  --color-toyota-graphite: #16181C;
+  --color-toyota-surface: #1E2026;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #08080A;
+    color: #F4F5F7;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lightweight 2D Toyota Racing grid - zero GPU blur overhead */
+.toyota-racing-bg {
+  background-color: #0A0A0B;
+  background-image:
+    linear-gradient(to right, rgba(235, 10, 30, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.monster-racing-bg {
+  background-color: #0D0605;
+  background-image:
+    radial-gradient(ellipse at 50% 88%, rgba(76, 42, 24, 0.52) 0%, rgba(44, 18, 12, 0.32) 38%, transparent 68%),
+    radial-gradient(circle at 50% 42%, rgba(235, 10, 30, 0.28) 0%, rgba(92, 8, 14, 0.12) 44%, rgba(10, 5, 5, 0.96) 80%),
+    linear-gradient(to right, rgba(235, 10, 30, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(120, 68, 38, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+}
+
+/* Lightweight compositor-only animations (transform & opacity only) */
+@keyframes turntableSway {
+  0% { transform: perspective(900px) rotateY(-9deg) translateX(-4px); }
+  50% { transform: perspective(900px) rotateY(9deg) translateX(4px); }
+  100% { transform: perspective(900px) rotateY(-9deg) translateX(-4px); }
+}
+
+@keyframes turntableRingSpin {
+  0% { transform: rotateX(72deg) rotateZ(0deg); }
+  100% { transform: rotateX(72deg) rotateZ(360deg); }
+}
+
+@keyframes monsterTruckLift {
+  0% { transform: translateY(10px) scale(0.92); opacity: 0.7; }
+  38% { transform: translateY(-20px) scale(1.07); opacity: 1; }
+  72% { transform: translateY(-4px) scale(1.03); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes titanRiseBehind {
+  0% { transform: translateY(68px) scale(0.82); opacity: 0; }
+  45% { transform: translateY(14px) scale(0.96); opacity: 0.75; }
+  100% { transform: translateY(0) scale(1); opacity: 0.92; }
+}
+
+@keyframes smokeDrift {
+  0% { transform: translateX(-16px) translateY(8px) scale(0.95); opacity: 0.22; }
+  50% { transform: translateX(16px) translateY(-10px) scale(1.08); opacity: 0.42; }
+  100% { transform: translateX(-16px) translateY(8px) scale(0.95); opacity: 0.22; }
+}
+
+/* Movie-style Transformers 2D Multi-Plate Unfolding & Slam */
+@keyframes sliceTopUnfold {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  30% { transform: translate3d(-24px, -22px, 0) rotate(-6deg) scale(1.06); opacity: 0.95; }
+  65% { transform: translate3d(18px, -36px, 0) rotate(5deg) scale(1.14); opacity: 0.7; }
+  100% { transform: translate3d(0, -14px, 0) scale(1.22); opacity: 0; }
+}
+
+@keyframes sliceMidUnfold {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  35% { transform: translate3d(28px, -8px, 0) skewX(-8deg) scale(1.08); opacity: 0.95; }
+  70% { transform: translate3d(-20px, 6px, 0) skewX(6deg) scale(1.16); opacity: 0.72; }
+  100% { transform: translate3d(0, 0, 0) scale(1.25); opacity: 0; }
+}
+
+@keyframes sliceBotUnfold {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  32% { transform: translate3d(-18px, 16px, 0) scale(1.12); opacity: 0.95; }
+  68% { transform: translate3d(22px, 24px, 0) scale(1.22); opacity: 0.75; }
+  100% { transform: translate3d(0, 10px, 0) scale(1.3); opacity: 0; }
+}
+
+@keyframes gearSpinFast {
+  0% { transform: rotate(0deg) scale(0.65); opacity: 0; }
+  25% { opacity: 0.95; }
+  75% { opacity: 0.9; }
+  100% { transform: rotate(240deg) scale(1.18); opacity: 0; }
+}
+
+@keyframes gearSpinReverse {
+  0% { transform: rotate(0deg) scale(1.15); opacity: 0; }
+  30% { opacity: 0.85; }
+  80% { opacity: 0.75; }
+  100% { transform: rotate(-200deg) scale(0.75); opacity: 0; }
+}
+
+@keyframes energyCorePulse {
+  0% { transform: scale(0.15); opacity: 0; }
+  40% { transform: scale(1.15); opacity: 0.95; }
+  62% { transform: scale(1.55); opacity: 0.75; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+@keyframes screenImpactShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  15% { transform: translate3d(-6px, 5px, 0); }
+  30% { transform: translate3d(6px, -4px, 0); }
+  45% { transform: translate3d(-4px, 4px, 0); }
+  65% { transform: translate3d(4px, -2px, 0); }
+  82% { transform: translate3d(-2px, 1px, 0); }
+}
+
+@keyframes monsterSlamIn {
+  0% { transform: translateY(-48px) scale(1.22); opacity: 0; }
+  58% { transform: translateY(6px) scale(0.96); opacity: 1; }
+  78% { transform: translateY(-4px) scale(1.03); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes mechTransformFlash {
+  0% { opacity: 0; transform: scaleY(0.05); }
+  20% { opacity: 1; transform: scaleY(1); }
+  65% { opacity: 0.92; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(0.15); }
+}
+
+@keyframes monsterPose {
+  0% { transform: scale(1) translateY(0); }
+  25% { transform: scale(1.07) translateY(-10px) rotate(-1.5deg); }
+  55% { transform: scale(1.05) translateY(-5px) rotate(1.5deg); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+@keyframes emberRise {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  15% { opacity: 0.95; }
+  85% { opacity: 0.5; }
+  100% { transform: translateY(-210px) scale(0.3); opacity: 0; }
+}
+
+@keyframes bootLineSweep {
+  0% { transform: scaleX(0); opacity: 0.3; }
+  45% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0.6; }
+}
+
+@keyframes eqBar {
+  0%, 100% { transform: scaleY(0.28); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes voiceWave {
+  0%, 100% { transform: scaleY(0.22); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes overheatBorderPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Dynamic Hilux LED Headlights & Roof Lightbar Effects (Compositor-Only transform/opacity) */
+@keyframes ledIgnitionSweep {
+  0% { opacity: 0; transform: scale(0.45); }
+  12% { opacity: 1; transform: scale(1.18); }
+  22% { opacity: 0.25; transform: scale(0.92); }
+  36% { opacity: 1; transform: scale(1.24); }
+  52% { opacity: 0.85; transform: scale(1.06); }
+  78% { opacity: 0.96; transform: scale(1.02); }
+  100% { opacity: 0.72; transform: scale(1); }
+}
+
+@keyframes ledBeamIgnition {
+  0% { opacity: 0; transform: scaleX(0.12); transform-origin: right center; }
+  16% { opacity: 0.95; transform: scaleX(1.04); transform-origin: right center; }
+  26% { opacity: 0.22; transform: scaleX(0.72); transform-origin: right center; }
+  40% { opacity: 1; transform: scaleX(1.08); transform-origin: right center; }
+  82% { opacity: 0.85; transform: scaleX(1); transform-origin: right center; }
+  100% { opacity: 0.4; transform: scaleX(0.95); transform-origin: right center; }
+}
+
+@keyframes ledBeamActive {
+  0% { opacity: 0; transform: scaleX(0.35); transform-origin: right center; }
+  35% { opacity: 1; transform: scaleX(1.04); transform-origin: right center; }
+  100% { opacity: 0.92; transform: scaleX(1); transform-origin: right center; }
+}
+
+@keyframes ledFlareIgnition {
+  0% { opacity: 0; transform: scaleX(0.08); }
+  18% { opacity: 1; transform: scaleX(1.12); }
+  30% { opacity: 0.28; transform: scaleX(0.65); }
+  44% { opacity: 1; transform: scaleX(1.18); }
+  78% { opacity: 0.65; transform: scaleX(0.96); }
+  100% { opacity: 0.25; transform: scaleX(0.85); }
+}
+
+@keyframes ledFogIgnition {
+  0%, 18% { opacity: 0; transform: scale(0.5); }
+  38% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0.85; transform: scale(1); }
+}
+
+@keyframes ledTurnBlink {
+  0%, 100% { opacity: 0; transform: scale(0.6); }
+  14%, 26% { opacity: 1; transform: scale(1.18); }
+  34%, 44% { opacity: 0; transform: scale(0.7); }
+  52%, 64% { opacity: 1; transform: scale(1.15); }
+  74% { opacity: 0; transform: scale(0.6); }
+}
+
+@keyframes ledMonsterStrobe {
+  0% { opacity: 0.1; transform: scale(0.6); }
+  10% { opacity: 1; transform: scale(1.32); }
+  18% { opacity: 0.2; transform: scale(0.9); }
+  28% { opacity: 1; transform: scale(1.36); }
+  38% { opacity: 0.3; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.25); }
+  78% { opacity: 0.95; transform: scale(1.08); }
+  100% { opacity: 0.82; transform: scale(1); }
+}
+
+@keyframes ledRoofBarSweep {
+  0% { opacity: 0; transform: rotate(-3.5deg) scaleX(0.1); }
+  14% { opacity: 1; transform: rotate(-3.5deg) scaleX(1.16); }
+  24% { opacity: 0.28; transform: rotate(-3.5deg) scaleX(0.85); }
+  38% { opacity: 1; transform: rotate(-3.5deg) scaleX(1.22); }
+  56% { opacity: 0.92; transform: rotate(-3.5deg) scaleX(1.06); }
+  100% { opacity: 0.78; transform: rotate(-3.5deg) scaleX(1); }
+}
+
+@keyframes ledStrobeAlt {
+  0%, 100% { opacity: 0.45; transform: scale(0.88); }
+  18% { opacity: 1; transform: scale(1.26); }
+  32% { opacity: 0.18; transform: scale(0.82); }
+  48% { opacity: 1; transform: scale(1.28); }
+  66% { opacity: 0.35; transform: scale(0.92); }
+  82% { opacity: 0.95; transform: scale(1.12); }
+}
+
+@keyframes ledDrlBreathe {
+  0%, 100% { opacity: 0.68; transform: scale(0.97); }
+  50% { opacity: 0.96; transform: scale(1.03); }
+}
+
+@keyframes bootLedSweep {
+  0% { opacity: 0; transform: scaleX(0.08); }
+  25% { opacity: 1; transform: scaleX(1.05); }
+  42% { opacity: 0.35; transform: scaleX(0.85); }
+  60% { opacity: 1; transform: scaleX(1.1); }
+  100% { opacity: 0.75; transform: scaleX(1); }
+}
+
+.animate-turntable-sway {
+  animation: turntableSway 9s ease-in-out infinite;
+}
+
+.animate-turntable-ring {
+  animation: turntableRingSpin 16s linear infinite;
+}
+
+.animate-monster-lift {
+  animation: monsterSlamIn 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-titan-rise {
+  animation: titanRiseBehind 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-smoke-drift {
+  animation: smokeDrift 7s ease-in-out infinite;
+}
+
+.animate-monster-pose {
+  animation: monsterPose 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-impact-shake {
+  animation: screenImpactShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.animate-boot-sweep {
+  animation: bootLineSweep 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-overheat {
+  animation: overheatBorderPulse 0.75s ease-in-out infinite;
+}
+
+.animate-led-ignition {
+  animation: ledIgnitionSweep 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-led-beam-ignition {
+  animation: ledBeamIgnition 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-led-beam-active {
+  animation: ledBeamActive 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-led-flare-ignition {
+  animation: ledFlareIgnition 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-led-fog-ignition {
+  animation: ledFogIgnition 1.8s ease-out forwards;
+}
+
+.animate-led-turn-blink {
+  animation: ledTurnBlink 1.5s ease-in-out forwards;
+}
+
+.animate-led-monster-strobe {
+  animation: ledMonsterStrobe 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-led-monster-burst {
+  animation: ledMonsterStrobe 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-led-roof-sweep {
+  animation: ledRoofBarSweep 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-led-flare-monster {
+  animation: ledFlareIgnition 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-led-beam-monster {
+  animation: ledBeamIgnition 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-led-strobe-alt {
+  animation: ledStrobeAlt 1.3s ease-in-out 2;
+}
+
+.animate-led-drl-breathe {
+  animation: ledDrlBreathe 3.2s ease-in-out infinite;
+}
+
+.animate-boot-led-sweep {
+  animation: bootLedSweep 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes dieselRevVibration {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  20% { transform: translate3d(-1.5px, -1px, 0) scale(1.012); }
+  40% { transform: translate3d(1.5px, 0.8px, 0) scale(1.016); }
+  60% { transform: translate3d(-1.2px, 1px, 0) scale(1.014); }
+  80% { transform: translate3d(1.2px, -0.8px, 0) scale(1.01); }
+}
+
+.animate-diesel-rev {
+  animation: dieselRevVibration 0.14s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-turntable-sway,
+  .animate-turntable-ring,
+  .animate-monster-pose,
+  .animate-boot-sweep,
+  .animate-overheat,
+  .animate-led-ignition,
+  .animate-led-beam-ignition,
+  .animate-led-beam-active,
+  .animate-led-flare-ignition,
+  .animate-led-fog-ignition,
+  .animate-led-turn-blink,
+  .animate-led-monster-strobe,
+  .animate-led-monster-burst,
+  .animate-led-roof-sweep,
+  .animate-led-flare-monster,
+  .animate-led-beam-monster,
+  .animate-led-strobe-alt,
+  .animate-led-drl-breathe,
+  .animate-boot-led-sweep,
+  .animate-diesel-rev {
+    animation: none;
+  }
+}
+
+/* Custom sleek dark scrollbar for side workbench */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0A0A0B;
+}
+::-webkit-scrollbar-thumb {
+  background: #2A2D35;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #EB0A1E;
+}
