@@ -20,6 +20,7 @@ import { CanBusData, GearPosition, SwcButtonId, SwcConfig } from '../types/launc
 import {
   ANDROID_SOURCE_FILES,
   downloadCompleteAndroidZip,
+  downloadFullProjectSourceZip,
   downloadSinglePngAsset,
   EXPORTABLE_PNG_ASSETS,
 } from '../utils/androidProjectExporter';
@@ -73,6 +74,8 @@ export const WorkbenchPanel: React.FC<WorkbenchPanelProps> = ({
   const [selectedSourceIdx, setSelectedSourceIdx] = useState(0);
   const [zipLoading, setZipLoading] = useState(false);
   const [zipDone, setZipDone] = useState(false);
+  const [fullCodeLoading, setFullCodeLoading] = useState(false);
+  const [fullCodeDone, setFullCodeDone] = useState(false);
   const [downloadingPngId, setDownloadingPngId] = useState<string | null>(null);
 
   const handleDownloadZip = async () => {
@@ -84,6 +87,18 @@ export const WorkbenchPanel: React.FC<WorkbenchPanelProps> = ({
       window.setTimeout(() => setZipDone(false), 3500);
     } finally {
       setZipLoading(false);
+    }
+  };
+
+  const handleDownloadFullCode = async () => {
+    setFullCodeLoading(true);
+    setFullCodeDone(false);
+    try {
+      await downloadFullProjectSourceZip();
+      setFullCodeDone(true);
+      window.setTimeout(() => setFullCodeDone(false), 3500);
+    } finally {
+      setFullCodeLoading(false);
     }
   };
 
@@ -435,7 +450,27 @@ export const WorkbenchPanel: React.FC<WorkbenchPanelProps> = ({
             ) : (
               <>
                 <Download className="w-5 h-5" />
-                {zipLoading ? 'EMPOCOTANDO APK SOURCE + PNGs...' : 'BAIXAR PROJETO ANDROID + PASTA PNG (.ZIP)'}
+                {zipLoading ? 'EMPACOTANDO APK SOURCE + PNGs...' : 'BAIXAR PROJETO ANDROID + PASTA PNG (.ZIP)'}
+              </>
+            )}
+          </button>
+
+          <button
+            onClick={handleDownloadFullCode}
+            disabled={fullCodeLoading}
+            className="w-full min-h-[46px] px-4 bg-[#171B24] hover:bg-[#232938] border border-[#343B4D] hover:border-white text-white font-display text-sm font-bold tracking-wider flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+          >
+            {fullCodeDone ? (
+              <>
+                <PackageCheck className="w-4 h-4 text-emerald-400" />
+                CÓDIGO COMPLETO DO PROJETO BAIXADO!
+              </>
+            ) : (
+              <>
+                <Code2 className="w-4 h-4 text-[#EB0A1E]" />
+                {fullCodeLoading
+                  ? 'GERANDO ZIP DE TODO O CÓDIGO...'
+                  : 'BAIXAR TODO O CÓDIGO-FONTE + IMAGENS 360° (.ZIP)'}
               </>
             )}
           </button>

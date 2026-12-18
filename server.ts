@@ -1,7 +1,9 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import JSZip from 'jszip';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
 
@@ -61,6 +63,58 @@ function stripMarkdownForSpeech(raw: string): string {
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
+
+  // Full Project Source Code + Assets ZIP Exporter (excludes secrets/.env and build artifacts)
+  app.get('/api/export-full-source', async (_req, res) => {
+    try {
+      const zip = new JSZip();
+      const allowedRootFiles = [
+        'package.json',
+        'tsconfig.json',
+        'vite.config.ts',
+        'index.html',
+        'server.ts',
+        'metadata.json',
+        '.env.example',
+        '.gitignore',
+      ];
+
+      for (const fileName of allowedRootFiles) {
+        const fullPath = path.join(__dirname, fileName);
+        if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
+          zip.file(fileName, fs.readFileSync(fullPath));
+        }
+      }
+
+      const addDirRecursively = (absDir: string, zipPrefix: string) => {
+        if (!fs.existsSync(absDir)) return;
+        for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
+          if (entry.name.startsWith('.env') || entry.name === 'node_modules' || entry.name === 'dist') {
+            continue;
+          }
+          const absEntry = path.join(absDir, entry.name);
+          const zipPath = zipPrefix ? `${zipPrefix}/${entry.name}` : entry.name;
+          if (entry.isDirectory()) {
+            addDirRecursively(absEntry, zipPath);
+          } else if (entry.isFile()) {
+            zip.file(zipPath, fs.readFileSync(absEntry));
+          }
+        }
+      };
+
+      addDirRecursively(path.join(__dirname, 'src'), 'src');
+
+      const buffer = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+      res.setHeader('Content-Type', 'application/zip');
+      res.setHeader(
+        'Content-Disposition',
+        'attachment; filename="Toyota_Hilux_SRV_2013_Codigo_Completo.zip"'
+      );
+      res.send(buffer);
+    } catch {
+      res.status(500).json({ error: 'Falha ao empacotar o código-fonte do projeto.' });
+    }
+  });
 
   // Server-side Gemini AI + Google Search / Google Dictionary endpoint for Hilux Assistant
   app.post('/api/hilux-ai', async (req, res) => {

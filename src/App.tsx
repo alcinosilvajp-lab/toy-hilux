@@ -36,7 +36,10 @@ import {
   SpeechRecognitionLike,
   stripWakeWord,
 } from './utils/voiceEngine';
-import { downloadCompleteAndroidZip } from './utils/androidProjectExporter';
+import {
+  downloadCompleteAndroidZip,
+  downloadFullProjectSourceZip,
+} from './utils/androidProjectExporter';
 import { ToyotaEmblem } from './components/ToyotaIcons';
 import { HiluxGoogleMapsPanel } from './components/HiluxGoogleMapsPanel';
 import { EngineSequenceStage, HiluxCenterStage } from './components/HiluxCenterStage';
@@ -1790,6 +1793,12 @@ export default function App() {
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Baixar APK + PNG
+            </button>
+            <button
+              onClick={() => void downloadFullProjectSourceZip()}
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0 text-emerald-400"
+            >
+              Baixar Código Completo
             </button>
           </nav>
 

@@ -739,3 +739,19 @@ export async function downloadCompleteAndroidZip(): Promise<void> {
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
 }
+
+export async function downloadFullProjectSourceZip(): Promise<void> {
+  const res = await fetch('/api/export-full-source');
+  if (!res.ok) {
+    throw new Error('Falha ao baixar o pacote de código completo.');
+  }
+  const zipBlob = await res.blob();
+  const blobUrl = URL.createObjectURL(zipBlob);
+  const a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = 'Toyota_Hilux_SRV_2013_Codigo_Completo.zip';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+}
